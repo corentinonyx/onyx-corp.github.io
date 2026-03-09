@@ -24,13 +24,22 @@
                     <option value="6">6 personnes</option>
                 </select>
             </div>
-            <button id="exclusiveToggle" class="toggleButton" aria-pressed="false">
-                <span id="exclusiveToggleState" class="toggleState">OFF</span>
-                <span class="toggleVisual" aria-hidden="true">
-                    <span class="toggleKnob"></span>
-                </span>
-                <span class="toggleLabel">Un seul timer à la fois</span>
-            </button>
+            <div class="header-controls-right">
+                <button id="exclusiveToggle" aria-pressed="false">
+                    <span id="exclusiveToggleState" class="toggleState">OFF</span>
+                    <span class="toggleVisual" aria-hidden="true">
+                        <span class="toggleKnob"></span>
+                    </span>
+                    <span class="toggleLabel">Un seul timer à la fois</span>
+                </button>
+                <button id="dualScreenToggle" aria-pressed="false">
+                    <span id="dualScreenState" class="toggleState">OFF</span>
+                    <span class="toggleVisual" aria-hidden="true">
+                        <span class="toggleKnob"></span>
+                    </span>
+                    <span class="toggleLabel">Mode double écran</span>
+                </button>
+            </div>
         </header>
         
         <main>
@@ -39,12 +48,12 @@
                 <div class="styte_rank">
                     <div>
                         <p class="style_title">Classement :</p>
-                        <table id="deviationTable">
+                        <table id="rankingTable">
                             <thead>
                                 <tr>
                                     <th>Compteur</th>
                                     <th>Temps</th>
-                                    <th>Visuel</th>
+                                    <th>Écarts</th>
                                 </tr>
                             </thead>
                             <tbody id="rankingBody">
@@ -107,9 +116,27 @@
                         </div>
 
                         <HR color="black" size="1px">
-                            
-                        <div>
+                           
+                        <!-- Légende des écarts -->
+                        <div class="gap-legend">
+                            <p class="legend-title">Légende des écarts :</p>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <span class="legend-symbol">▲</span>
+                                    <span class="legend-text">Retard sur le leader (-)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-symbol">▼</span>
+                                    <span class="legend-text">Retard sur le prédécesseur (-)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <HR color="black" size="1px">
+                        
+                        <div class="timer_controls">
                             <button id="reset_all_timer">Réinitialiser les timers</button>
+                            <button id="email_export">Exporter le récapitulatif par mail</button>
                         </div>
                         
                     </div>
@@ -218,6 +245,7 @@
                 <img id="logo" src="images/copyright.jpg" />
                 <img id="logo" src="images/logo.png" />
                 <p id="logo_label">&copy; 2024 C. Millequand</p>
+                <button id="view_sessions">Voir les sessions</button>
             </div>
             <div id="footer_bar_tools">
                 <select id="resolutionSelect">
@@ -232,6 +260,42 @@
         </footer>
         
     </div>
+    
+    <!-- Modal Pleine Page pour les Sessions -->
+    <div id="sessions_modal" class="sessions_modal hidden">
+        <div class="modal_container">
+            <div class="modal_header">
+                <h2>📊 Sessions Sauvegardées</h2>
+                <button id="modal_close" class="modal_close_button">✖</button>
+            </div>
+            
+            <!-- Vue Liste des Sessions -->
+            <div id="modal_sessions_view" class="modal_view">
+                <div class="modal_content">
+                    <div id="modal_sessions_list" class="sessions_list">
+                        <!-- Les sessions seront ajoutées par JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vue Détails Session -->
+            <div id="modal_details_view" class="modal_view hidden">
+                <div class="modal_content">
+                    <div class="details_header">
+                        <button id="modal_back" class="back_button">← Retour à la liste</button>
+                    </div>
+                    <div id="modal_session_details" class="session_details_content">
+                        <!-- Les détails seront ajoutés par JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <link rel="stylesheet" href="toast-notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="toast-notifications.js"></script>
     <script src="script.js"></script>
     <script src="resolution.js"></script>
 </body>

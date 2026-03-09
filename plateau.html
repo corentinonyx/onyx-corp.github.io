@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Écran Plateau - Compteur TP FTV</title>
+    <link rel="icon" type="image/png" href="images/icon.ico">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #app {
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            height: 100vh;
+        }
+        
+        .plateau-header {
+            display: flex;
+            height: 7vh;
+            width: 100%;
+            margin: 0;
+            border: 0;
+            background-color: white;
+            border-bottom: 2px solid black;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+        
+        .plateau-title {
+            font-weight: bold;
+            font-size: 24px;
+            margin: 0;
+            color: black;
+        }
+        
+        .plateau-main {
+            height: calc(100vh - 14vh);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .plateau-timers {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 100%;
+            align-items: center;
+        }
+        
+        .plateau-timer {
+            background-color: white;
+            border: 2px solid black;
+            border-radius: 6px;
+            padding: 20px;
+            min-width: 280px;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .plateau-timer.active {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 2px 4px rgba(220,53,69,0.3); }
+            50% { box-shadow: 0 4px 12px rgba(220,53,69,0.6); }
+            100% { box-shadow: 0 2px 4px rgba(220,53,69,0.3); }
+        }
+        
+        .plateau-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 15px;
+            min-height: 30px;
+            border-bottom: 1px solid black;
+            padding-bottom: 10px;
+        }
+        
+        .plateau-time {
+            font-weight: bold;
+            font-size: 35px;
+            color: black;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .plateau-status {
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-top: 10px;
+            background-color: white;
+            border: 2px solid #6c757d;
+            color: black;
+        }
+        
+        .plateau-status.running {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        .plateau-status.stopped {
+            background-color: white;
+            color: black;
+            border-color: #6c757d;
+        }
+        
+        .plateau-footer {
+            display: flex;
+            height: 7vh;
+            border-top: 2px solid black;
+            width: 100%;
+            background-color: white;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .plateau-footer p {
+            margin: 0;
+            font-weight: bold;
+            font-size: 10px;
+            color: black;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            border-radius: 3px;
+            font-weight: bold;
+            z-index: 1000;
+            font-size: 12px;
+            background-color: white;
+            border: 2px solid #6c757d;
+            color: black;
+        }
+        
+        .connection-status.connected {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        .connection-status.disconnected {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        .no-timers-message {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #6c757d;
+            margin-top: 50px;
+        }
+        
+        /* Adaptation pour les grands écrans */
+        @media (min-width: 1920px) {
+            .plateau-timer {
+                min-width: 320px;
+                max-width: 360px;
+                padding: 25px;
+            }
+            
+            .plateau-name {
+                font-size: 24px;
+            }
+            
+            .plateau-time {
+                font-size: 42px;
+            }
+            
+            .plateau-status {
+                font-size: 16px;
+            }
+        }
+        
+        /* Adaptation pour les petits écrans */
+        @media (max-width: 1280px) {
+            .plateau-timer {
+                min-width: 240px;
+                max-width: 280px;
+                padding: 15px;
+            }
+            
+            .plateau-name {
+                font-size: 18px;
+            }
+            
+            .plateau-time {
+                font-size: 28px;
+            }
+            
+            .plateau-status {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="plateau-header">
+            <h1 class="plateau-title">COMPTEUR TP FTV - ÉCRAN PLATEAU</h1>
+        </header>
+        
+        <main class="plateau-main">
+            <div class="plateau-timers" id="plateauTimers">
+                <div class="no-timers-message">
+                    En attente des données de l'écran de contrôle...
+                </div>
+            </div>
+        </main>
+        
+        <footer class="plateau-footer">
+            <p>© 2024 C. Millequand - Compteur TP FTV</p>
+        </footer>
+    </div>
+    
+    <div class="connection-status" id="connectionStatus">
+        Connexion en cours...
+    </div>
+    
+    <script>
+        class PlateauDisplay {
+            constructor() {
+                this.connectionStatus = document.getElementById('connectionStatus');
+                this.timersContainer = document.getElementById('plateauTimers');
+                this.isConnected = false;
+                this.reconnectInterval = null;
+                this.timers = [];
+                
+                this.init();
+            }
+            
+            init() {
+                // Écouter les messages de l'écran de contrôle
+                window.addEventListener('message', (event) => {
+                    this.handleMessage(event.data);
+                });
+                
+                // Écouter les changements de stockage local
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'ftv_plateau_data') {
+                        this.handleStorageUpdate(e.newValue);
+                    }
+                });
+                
+                // Tenter de récupérer les données initiales
+                this.requestInitialData();
+                
+                // Vérifier la connexion régulièrement
+                this.startConnectionCheck();
+            }
+            
+            handleMessage(data) {
+                if (data.type === 'plateau_update') {
+                    this.updateTimers(data.timers);
+                    this.setConnectionStatus(true);
+                }
+            }
+            
+            handleStorageUpdate(data) {
+                try {
+                    const parsed = JSON.parse(data);
+                    if (parsed.timers) {
+                        this.updateTimers(parsed.timers);
+                        this.setConnectionStatus(true);
+                    }
+                } catch (error) {
+                    console.error('Erreur de parsing des données:', error);
+                }
+            }
+            
+            requestInitialData() {
+                // Demander à l'écran de contrôle d'envoyer les données
+                if (window.opener) {
+                    window.opener.postMessage({ type: 'request_plateau_data' }, '*');
+                }
+                
+                // Essayer de récupérer depuis le stockage local
+                const stored = localStorage.getItem('ftv_plateau_data');
+                if (stored) {
+                    try {
+                        const data = JSON.parse(stored);
+                        this.updateTimers(data.timers || []);
+                    } catch (error) {
+                        console.error('Erreur de lecture du stockage:', error);
+                    }
+                }
+            }
+            
+            updateTimers(timers) {
+                this.timers = timers || [];
+                this.render();
+            }
+            
+            render() {
+                if (this.timers.length === 0) {
+                    this.timersContainer.innerHTML = `
+                        <div class="no-timers-message">
+                            En attente des données de l'écran de contrôle...
+                        </div>
+                    `;
+                    return;
+                }
+                
+                this.timersContainer.innerHTML = '';
+                
+                this.timers.forEach((timer, index) => {
+                    const timerElement = this.createTimerElement(timer, index);
+                    this.timersContainer.appendChild(timerElement);
+                });
+            }
+            
+            createTimerElement(timer, index) {
+                const div = document.createElement('div');
+                div.className = `plateau-timer ${timer.isRunning ? 'active' : ''}`;
+                
+                const name = timer.name || `Personne ${index + 1}`;
+                const time = timer.formattedTime || '00:00:00.00';
+                const status = timer.isRunning ? 'EN COURS' : 'ARRÊTÉ';
+                const statusClass = timer.isRunning ? 'running' : 'stopped';
+                
+                div.innerHTML = `
+                    <div class="plateau-name">${name}</div>
+                    <div class="plateau-time">${time}</div>
+                    <div class="plateau-status ${statusClass}">${status}</div>
+                `;
+                
+                return div;
+            }
+            
+            setConnectionStatus(connected) {
+                this.isConnected = connected;
+                this.connectionStatus.textContent = connected ? 'Connecté' : 'Déconnecté';
+                this.connectionStatus.className = `connection-status ${connected ? 'connected' : 'disconnected'}`;
+            }
+            
+            startConnectionCheck() {
+                this.reconnectInterval = setInterval(() => {
+                    if (!this.isConnected) {
+                        this.requestInitialData();
+                    }
+                }, 5000);
+            }
+            
+            destroy() {
+                if (this.reconnectInterval) {
+                    clearInterval(this.reconnectInterval);
+                }
+            }
+        }
+        
+        // Initialiser l'affichage plateau
+        const plateau = new PlateauDisplay();
+        
+        // Nettoyer à la fermeture
+        window.addEventListener('beforeunload', () => {
+            plateau.destroy();
+        });
+    </script>
+</body>
+</html>
